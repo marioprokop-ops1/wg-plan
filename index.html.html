@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WG Plan</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0;background:#f5f6f8;color:#18202a}
+.wrap{max-width:760px;margin:auto;padding:20px}
+.head,.card{background:#fff;padding:20px;border-radius:18px;margin-bottom:14px;box-shadow:0 2px 12px #0001}
+h1{margin:0 0 5px}.muted{color:#68717d}.small{font-size:13px}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.badge{padding:5px 9px;border-radius:99px;background:#fff1cf;color:#7b5700;height:max-content;font-size:13px}
+.photo{display:block;margin:14px 0;width:100%}
+button{border:0;background:#1677ff;color:#fff;font-weight:650;padding:13px;border-radius:12px;width:100%;font-size:16px}
+.done{background:#168545}
+.nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:18px}
+.nav button{background:#e8edf3;color:#27313d}
+.nav .active{background:#18202a;color:#fff}
+.hidden{display:none}
+.doc,.wasteItem{padding:14px;border:1px solid #e3e6ea;border-radius:12px;margin:8px 0}
+.wasteType{font-weight:700}
+.owner{margin-top:6px;font-size:14px}
+.alert{margin-top:10px;padding:10px;border-radius:10px;background:#eef5ff;color:#174a8b}
+.status{margin-top:10px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="head">
+    <h1>WG Plan</h1>
+    <div class="muted">Putzplan, Müllabfuhr & Unterlagen · Dammstraße 69</div>
+    <div class="nav">
+      <button id="planTab" class="active">Putzplan</button>
+      <button id="wasteTab">Müllabfuhr</button>
+      <button id="docsTab">Unterlagen</button>
+    </div>
+  </div>
+
+  <section id="plan">
+    <div class="card">
+      <div class="row">
+        <div>
+          <b>Diese Woche</b>
+          <div class="muted">Gemeinschaftsbereiche</div>
+        </div>
+        <span id="cleanBadge" class="badge">offen</span>
+      </div>
+
+      <ul>
+        <li>Bad & Gäste-WC reinigen</li>
+        <li>Küche reinigen</li>
+        <li>Flur saugen / wischen</li>
+        <li>Müll kontrollieren</li>
+      </ul>
+
+      <b>Pflicht-Foto nach Reinigung</b>
+      <input id="photo" class="photo" type="file" accept="image/*" capture="environment">
+      <div id="photoState" class="muted">Noch kein Foto ausgewählt.</div>
+      <br>
+      <button id="completeCleaning">Als erledigt abzeichnen</button>
+    </div>
+
+    <div class="card">
+      <b>Rotation</b>
+      <p class="muted">Die Aufgaben wechseln wöchentlich zwischen den drei WG-Zimmern.</p>
+      <p>Zimmer 1 → Bad</p>
+      <p>Zimmer 2 → Küche</p>
+      <p>Zimmer 3 → Flur & Müll</p>
+    </div>
+  </section>
+
+  <section id="waste" class="hidden">
+    <div class="card">
+      <div class="row">
+        <div>
+          <b>Müllabfuhr</b>
+          <div class="muted">Dammstraße 69, Heilbronn</div>
+        </div>
+        <span class="badge">ohne Foto</span>
+      </div>
+
+      <div class="alert">
+        Die Termine werden hier als App-Bereich vorbereitet. Für die endgültige automatische Synchronisierung
+        mit dem Heilbronner Abfallkalender muss später noch eine Kalender-/Datenquelle angebunden werden.
+      </div>
+
+      <div id="wasteList">
+        <div class="wasteItem">
+          <div class="row">
+            <div>
+              <div class="wasteType">Biomüll</div>
+              <div class="muted small">Nächster Termin: noch nicht synchronisiert</div>
+              <div class="owner">Zuständig: Zimmer 1</div>
+            </div>
+            <span class="badge">offen</span>
+          </div>
+          <div class="status muted small">Hinweis am Vortag: „Morgen rausstellen“</div>
+          <br>
+          <button class="wasteDone">Erledigt ✓</button>
+        </div>
+
+        <div class="wasteItem">
+          <div class="row">
+            <div>
+              <div class="wasteType">Restmüll</div>
+              <div class="muted small">Nächster Termin: noch nicht synchronisiert</div>
+              <div class="owner">Zuständig: Zimmer 2</div>
+            </div>
+            <span class="badge">offen</span>
+          </div>
+          <div class="status muted small">Hinweis am Vortag: „Morgen rausstellen“</div>
+          <br>
+          <button class="wasteDone">Erledigt ✓</button>
+        </div>
+
+        <div class="wasteItem">
+          <div class="row">
+            <div>
+              <div class="wasteType">Gelbe Tonne / Leichtverpackungen</div>
+              <div class="muted small">Nächster Termin: noch nicht synchronisiert</div>
+              <div class="owner">Zuständig: Zimmer 3</div>
+            </div>
+            <span class="badge">offen</span>
+          </div>
+          <div class="status muted small">Hinweis am Vortag: „Morgen rausstellen“</div>
+          <br>
+          <button class="wasteDone">Erledigt ✓</button>
+        </div>
+
+        <div class="wasteItem">
+          <div class="row">
+            <div>
+              <div class="wasteType">Papier</div>
+              <div class="muted small">Nächster Termin: noch nicht synchronisiert</div>
+              <div class="owner">Zuständig: Zimmer 1</div>
+            </div>
+            <span class="badge">offen</span>
+          </div>
+          <div class="status muted small">Hinweis am Vortag: „Morgen rausstellen“</div>
+          <br>
+          <button class="wasteDone">Erledigt ✓</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="docs" class="hidden">
+    <div class="card">
+      <b>Unterlagen</b>
+      <p class="muted">Hausordnung, Putzplan und weitere WG-Dokumente.</p>
+      <div class="doc">📄 Putzplan DE / EN</div>
+      <div class="doc">📄 Hausordnung</div>
+      <div class="doc">📄 Wichtige Informationen</div>
+    </div>
+  </section>
+</main>
+
+<script>
+const photo=document.getElementById('photo'),
+      photoState=document.getElementById('photoState'),
+      completeCleaning=document.getElementById('completeCleaning'),
+      cleanBadge=document.getElementById('cleanBadge');
+
+photo.onchange=()=>photoState.textContent=photo.files.length?'Foto ausgewählt ✓':'Noch kein Foto ausgewählt.';
+
+completeCleaning.onclick=()=>{
+  if(!photo.files.length){
+    alert('Bitte zuerst ein Foto als Nachweis aufnehmen oder auswählen.');
+    return;
+  }
+  completeCleaning.textContent='Erledigt ✓';
+  completeCleaning.classList.add('done');
+  cleanBadge.textContent='erledigt';
+};
+
+document.querySelectorAll('.wasteDone').forEach(btn=>{
+  btn.onclick=()=>{
+    btn.classList.add('done');
+    btn.textContent='Erledigt ✓';
+    const badge=btn.closest('.wasteItem').querySelector('.badge');
+    badge.textContent='erledigt';
+  };
+});
+
+const tabs = {
+  planTab: document.getElementById('plan'),
+  wasteTab: document.getElementById('waste'),
+  docsTab: document.getElementById('docs')
+};
+
+Object.keys(tabs).forEach(id=>{
+  document.getElementById(id).onclick=()=>{
+    Object.values(tabs).forEach(sec=>sec.classList.add('hidden'));
+    document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+    tabs[id].classList.remove('hidden');
+    document.getElementById(id).classList.add('active');
+  };
+});
+</script>
+</body>
+</html>
