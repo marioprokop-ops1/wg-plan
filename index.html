@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WG Plan</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0;background:#f5f6f8;color:#18202a}
+.wrap{max-width:720px;margin:auto;padding:22px}
+.head,.card{background:#fff;padding:20px;border-radius:18px;margin-bottom:14px;box-shadow:0 2px 12px #0001}
+h1{margin:0 0 5px}.muted{color:#68717d}
+.row{display:flex;justify-content:space-between;gap:12px}
+.badge{padding:5px 9px;border-radius:99px;background:#fff1cf;color:#7b5700;height:max-content}
+.photo{display:block;margin:14px 0;width:100%}
+button{border:0;background:#1677ff;color:#fff;font-weight:650;padding:13px;border-radius:12px;width:100%;font-size:16px}
+.done{background:#168545}
+.nav{display:flex;gap:8px;margin-top:18px}
+.nav button{background:#e8edf3;color:#27313d}
+.nav .active{background:#18202a;color:#fff}
+.docs{display:none}
+.doc{padding:14px;border:1px solid #e3e6ea;border-radius:12px;margin:8px 0}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="head">
+    <h1>WG Plan</h1>
+    <div class="muted">Putzplan & Unterlagen · 3er-WG</div>
+    <div class="nav">
+      <button id="planTab" class="active">Putzplan</button>
+      <button id="docsTab">Unterlagen</button>
+    </div>
+  </div>
+
+  <section id="plan">
+    <div class="card">
+      <div class="row">
+        <div>
+          <b>Diese Woche</b>
+          <div class="muted">Gemeinschaftsbereiche</div>
+        </div>
+        <span id="badge" class="badge">offen</span>
+      </div>
+
+      <ul>
+        <li>Bad & Gäste-WC reinigen</li>
+        <li>Küche reinigen</li>
+        <li>Flur saugen / wischen</li>
+        <li>Müll kontrollieren</li>
+      </ul>
+
+      <b>Pflicht-Foto nach Reinigung</b>
+      <input id="photo" class="photo" type="file" accept="image/*" capture="environment">
+      <div id="state" class="muted">Noch kein Foto ausgewählt.</div>
+      <br>
+      <button id="complete">Als erledigt abzeichnen</button>
+    </div>
+
+    <div class="card">
+      <b>Rotation</b>
+      <p class="muted">Die Aufgaben wechseln wöchentlich zwischen den drei WG-Zimmern.</p>
+      <p>Zimmer 1 → Bad</p>
+      <p>Zimmer 2 → Küche</p>
+      <p>Zimmer 3 → Flur & Müll</p>
+    </div>
+  </section>
+
+  <section id="docs" class="docs">
+    <div class="card">
+      <b>Unterlagen</b>
+      <p class="muted">Hausordnung, Putzplan und weitere WG-Dokumente.</p>
+      <div class="doc">📄 Putzplan DE / EN</div>
+      <div class="doc">📄 Hausordnung</div>
+      <div class="doc">📄 Wichtige Informationen</div>
+    </div>
+  </section>
+</main>
+
+<script>
+const p=document.getElementById('photo'),
+      s=document.getElementById('state'),
+      c=document.getElementById('complete'),
+      b=document.getElementById('badge');
+
+p.onchange=()=>s.textContent=p.files.length?'Foto ausgewählt ✓':'Noch kein Foto ausgewählt.';
+
+c.onclick=()=>{
+  if(!p.files.length){
+    alert('Bitte zuerst ein Foto als Nachweis aufnehmen oder auswählen.');
+    return;
+  }
+  c.textContent='Erledigt ✓';
+  c.classList.add('done');
+  b.textContent='erledigt';
+};
+
+const plan=document.getElementById('plan'),
+      docs=document.getElementById('docs'),
+      pt=document.getElementById('planTab'),
+      dt=document.getElementById('docsTab');
+
+pt.onclick=()=>{
+  plan.style.display='block';
+  docs.style.display='none';
+  pt.classList.add('active');
+  dt.classList.remove('active');
+};
+
+dt.onclick=()=>{
+  plan.style.display='none';
+  docs.style.display='block';
+  dt.classList.add('active');
+  pt.classList.remove('active');
+};
+</script>
+</body>
+</html>
