@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "test": "node rotation.test.mjs && node waste-calendar.test.mjs && node demo.test.cjs && npm run test:db",
+    "test": "node rotation.test.mjs && node waste-calendar.test.mjs && node demo.test.cjs && node pwa.test.cjs && npm run test:db",
     "test:db": "node database/tests/integration.mjs"
   },
   "devDependencies": {
