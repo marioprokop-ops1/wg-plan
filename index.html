@@ -1,308 +1,116 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WG Plan</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WG Plan – Dammstraße 69</title>
 <style>
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0;background:#f5f6f8;color:#18202a}
-.wrap{max-width:760px;margin:auto;padding:20px}
-.head,.card{background:#fff;padding:20px;border-radius:18px;margin-bottom:14px;box-shadow:0 2px 12px #0001}
-h1{margin:0 0 5px}.muted{color:#68717d}.small{font-size:13px}
-.row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
-.badge{padding:5px 9px;border-radius:99px;background:#fff1cf;color:#7b5700;height:max-content;font-size:13px}
-.photo{display:block;margin:14px 0;width:100%}
-button{border:0;background:#1677ff;color:#fff;font-weight:650;padding:13px;border-radius:12px;width:100%;font-size:16px}
-.done{background:#168545}
-.nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:18px}
-.nav button{background:#e8edf3;color:#27313d}
-.nav .active{background:#18202a;color:#fff}
-.hidden{display:none}
-.doc,.wasteItem{padding:14px;border:1px solid #e3e6ea;border-radius:12px;margin:8px 0}
-.wasteType{font-weight:700}
-.owner{margin-top:6px;font-size:14px}
-.alert{margin-top:10px;padding:10px;border-radius:10px;background:#eef5ff;color:#174a8b}
-.status{margin-top:10px}
-
-.loginCard{max-width:460px;margin:50px auto;background:#fff;padding:24px;border-radius:20px;box-shadow:0 2px 12px #0001}
-.loginCard h2{margin-top:0}
-.field{width:100%;box-sizing:border-box;padding:13px 14px;margin:7px 0 12px;border:1px solid #d7dce2;border-radius:12px;font-size:16px}
-.loginMsg{margin-top:12px;font-size:14px}
-.userbar{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#fff;padding:12px 16px;border-radius:14px;margin-bottom:14px;box-shadow:0 2px 12px #0001}
-.userbar button{width:auto;padding:9px 12px;background:#e8edf3;color:#27313d;font-size:14px}
-
+:root{color-scheme:light;--bg:#f4f4f0;--ink:#172923;--muted:#607169;--line:#dce3db;--green:#205949;--surface:#fff;--warm:#f6ead3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif}
+main{max-width:950px;margin:auto;padding:20px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0 24px}h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,5vw,39px);line-height:1.15;letter-spacing:-.05em}h2{font-size:22px;letter-spacing:-.03em}h3{font-size:17px}
+small,.muted{color:var(--muted)}small{font-size:13px}.eyebrow{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 3px 12px #203b2208}.stack{display:grid;gap:15px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+button,input{font:inherit}button{cursor:pointer;border:0;border-radius:10px;background:var(--green);color:white;padding:11px 15px;font-weight:650}button.secondary{color:var(--ink);background:#e8ede7}button:disabled{opacity:.55;cursor:not-allowed}button:focus-visible,input:focus-visible{outline:2px solid #18574a;outline-offset:3px}
+input{max-width:100%;padding:11px;border:1px solid var(--line);border-radius:9px}label{display:grid;gap:4px;font-weight:600}.login{max-width:460px;margin:9vh auto 0}.login h1{margin-bottom:5px}.login form{display:grid;gap:13px;margin-top:22px}
+.nav{display:flex;gap:6px;overflow:auto;padding:0 0 8px;margin-bottom:10px}.nav button{white-space:nowrap;background:transparent;color:var(--muted)}.nav button[aria-current=true]{background:var(--green);color:white}
+.banner{background:#e5eee7;border-radius:14px;padding:20px;display:grid;gap:8px}.banner .muted{color:#35584a}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:white;border:1px solid var(--line);border-radius:12px;padding:15px;min-width:0}.num{font-size:28px;font-weight:750;line-height:1.2}.badge{display:inline-block;border-radius:30px;font-size:12px;font-weight:650;padding:4px 9px;background:var(--warm);color:#785416}.badge.done{background:#e0eee4;color:#235d43}.badge.empty{background:#e9e9e7;color:#5f625e}
+.task{display:grid;gap:12px}.room{font-size:13px;font-weight:700;color:var(--green)}.fileline{display:grid;gap:8px}.fileline input{font-size:13px}.notice{font-size:14px;color:#684716;background:#f8ecd5;padding:12px;border-radius:10px}.error{color:#a12726}.success{color:var(--green)}.hidden,[hidden]{display:none!important}.divider{border-bottom:1px solid var(--line);padding:10px 0}.divider:last-child{border:0}.room-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.room-tile{background:#f4f5f0;padding:12px;border-radius:10px}#demoFlag{background:#f8ecd5;text-align:center;padding:8px;font-size:13px;font-weight:600}
+@media(min-width:650px){main{padding:30px}.tasks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.task{align-content:start}.card{padding:22px}}@media(max-width:440px){main{padding:14px}.stats,.room-grid{gap:6px}.stat,.room-tile{padding:10px}.num{font-size:24px}.card{padding:16px}}
 </style>
 </head>
 <body>
-<div id="loginView" class="loginCard">
-  <h2>WG Plan Login</h2>
-  <div class="muted">Bitte mit der hinterlegten E-Mail-Adresse anmelden.</div>
-  <br>
-  <label><b>E-Mail</b></label>
-  <input id="email" class="field" type="email" autocomplete="email" placeholder="name@example.com">
-  <label><b>Passwort</b></label>
-  <input id="password" class="field" type="password" autocomplete="current-password" placeholder="Passwort">
-  <button id="loginBtn">Anmelden</button>
-  <div id="loginMsg" class="loginMsg muted"></div>
-</div>
-
-<div id="appShell" class="hidden">
-<main class="wrap">
-  <div class="userbar">
-    <div>
-      <b id="residentName">Angemeldet</b>
-      <div id="residentRoom" class="muted small"></div>
-    </div>
-    <button id="logoutBtn">Abmelden</button>
-  </div>
-  <div class="head">
-    <h1>WG Plan</h1>
-    <div class="muted">Putzplan, Müllabfuhr & Unterlagen · Dammstraße 69</div>
-    <div class="nav">
-      <button id="planTab" class="active">Putzplan</button>
-      <button id="wasteTab">Müllabfuhr</button>
-      <button id="docsTab">Unterlagen</button>
-    </div>
-  </div>
-
-  <section id="plan">
-    <div class="card">
-      <div class="row">
-        <div>
-          <b>Diese Woche</b>
-          <div class="muted">Gemeinschaftsbereiche</div>
-        </div>
-        <span id="cleanBadge" class="badge">offen</span>
-      </div>
-
-      <ul>
-        <li>Bad & Gäste-WC reinigen</li>
-        <li>Küche reinigen</li>
-        <li>Flur saugen / wischen</li>
-        <li>Müll kontrollieren</li>
-      </ul>
-
-      <b>Pflicht-Foto nach Reinigung</b>
-      <input id="photo" class="photo" type="file" accept="image/*" capture="environment">
-      <div id="photoState" class="muted">Noch kein Foto ausgewählt.</div>
-      <br>
-      <button id="completeCleaning">Als erledigt abzeichnen</button>
-    </div>
-
-    <div class="card">
-      <b>Rotation</b>
-      <p class="muted">Die Aufgaben wechseln wöchentlich zwischen den drei WG-Zimmern.</p>
-      <p>Zimmer 1 → Bad</p>
-      <p>Zimmer 2 → Küche</p>
-      <p>Zimmer 3 → Flur & Müll</p>
-    </div>
-  </section>
-
-  <section id="waste" class="hidden">
-    <div class="card">
-      <div class="row">
-        <div>
-          <b>Müllabfuhr</b>
-          <div class="muted">Dammstraße 69, Heilbronn</div>
-        </div>
-        <span class="badge">ohne Foto</span>
-      </div>
-
-      <div class="alert">
-        Die Termine werden hier als App-Bereich vorbereitet. Für die endgültige automatische Synchronisierung
-        mit dem Heilbronner Abfallkalender muss später noch eine Kalender-/Datenquelle angebunden werden.
-      </div>
-
-      <div id="wasteList">
-        <div class="wasteItem">
-          <div class="row">
-            <div>
-              <div class="wasteType">Biomüll</div>
-              <div class="muted small">Nächster Termin: noch nicht synchronisiert</div>
-              <div class="owner">Zuständig: Zimmer 1</div>
-            </div>
-            <span class="badge">offen</span>
-          </div>
-          <div class="status muted small">Hinweis am Vortag: „Morgen rausstellen“</div>
-          <br>
-          <button class="wasteDone">Erledigt ✓</button>
-        </div>
-
-        <div class="wasteItem">
-          <div class="row">
-            <div>
-              <div class="wasteType">Restmüll</div>
-              <div class="muted small">Nächster Termin: noch nicht synchronisiert</div>
-              <div class="owner">Zuständig: Zimmer 2</div>
-            </div>
-            <span class="badge">offen</span>
-          </div>
-          <div class="status muted small">Hinweis am Vortag: „Morgen rausstellen“</div>
-          <br>
-          <button class="wasteDone">Erledigt ✓</button>
-        </div>
-
-        <div class="wasteItem">
-          <div class="row">
-            <div>
-              <div class="wasteType">Gelbe Tonne / Leichtverpackungen</div>
-              <div class="muted small">Nächster Termin: noch nicht synchronisiert</div>
-              <div class="owner">Zuständig: Zimmer 3</div>
-            </div>
-            <span class="badge">offen</span>
-          </div>
-          <div class="status muted small">Hinweis am Vortag: „Morgen rausstellen“</div>
-          <br>
-          <button class="wasteDone">Erledigt ✓</button>
-        </div>
-
-        <div class="wasteItem">
-          <div class="row">
-            <div>
-              <div class="wasteType">Papier</div>
-              <div class="muted small">Nächster Termin: noch nicht synchronisiert</div>
-              <div class="owner">Zuständig: Zimmer 1</div>
-            </div>
-            <span class="badge">offen</span>
-          </div>
-          <div class="status muted small">Hinweis am Vortag: „Morgen rausstellen“</div>
-          <br>
-          <button class="wasteDone">Erledigt ✓</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="docs" class="hidden">
-    <div class="card">
-      <b>Unterlagen</b>
-      <p class="muted">Hausordnung, Putzplan und weitere WG-Dokumente.</p>
-      <div class="doc">📄 Putzplan DE / EN</div>
-      <div class="doc">📄 Hausordnung</div>
-      <div class="doc">📄 Wichtige Informationen</div>
-    </div>
-  </section>
+<div id="demoFlag" hidden>Offline-Demo · Beispieldaten · Änderungen werden nicht gespeichert</div>
+<main>
+<section id="login" class="login card">
+ <p class="eyebrow">Dammstraße 69 · Heilbronn</p><h1>WG Plan</h1><p class="muted">Anmeldung für Bewohner und Vermieter.</p>
+ <form id="loginForm"><label>E-Mail<input type="email" name="email" autocomplete="username" required></label><label>Passwort<input type="password" name="password" autocomplete="current-password" required></label><button type="submit">Anmelden</button></form>
+ <p id="loginError" class="error" role="status"></p>
+ <button id="demoButton" class="secondary" style="margin-top:14px">Demo öffnen</button>
+</section>
+<section id="app" hidden>
+<header><div><p class="eyebrow">Dammstraße 69 · Heilbronn</p><h1>WG Plan</h1><p id="identity" class="muted"></p></div><button id="logout" class="secondary">Abmelden</button></header>
+<nav class="nav" id="nav" aria-label="App-Bereiche"><button data-tab="plan" aria-current="true">Putzplan</button><button data-tab="waste">Müllabfuhr</button><button data-tab="docs">Unterlagen</button><button data-tab="admin" id="adminTab" hidden>Verwaltung</button></nav>
+<p id="message" role="status"></p>
+<section id="plan" class="stack">
+ <div class="banner"><h2>Dein Wochenplan</h2><p class="muted" id="weekLabel"></p><div class="row"><button id="prev" class="secondary">← Vorherige</button><button id="next" class="secondary">Nächste →</button></div></div>
+ <div class="stats"><div class="stat"><div class="num" id="nTasks">—</div><small>Aufgaben</small></div><div class="stat"><div class="num" id="nDone">—</div><small>Erledigt</small></div><div class="stat"><div class="num" id="nOpen">—</div><small>Offen</small></div></div>
+ <div id="taskList" class="tasks stack"></div>
+</section>
+<section id="waste" class="stack" hidden><div class="card"><h2>Müllabfuhr</h2><div id="wasteList" class="stack"></div></div></section>
+<section id="docs" class="stack" hidden><div class="card"><h2>Unterlagen</h2><div id="docList" class="stack"></div></div></section>
+<section id="admin" class="stack" hidden>
+ <div class="banner"><h2>Vermieter-Dashboard</h2><p class="muted">Zimmerbelegung und Wochenplanung</p></div>
+ <div class="card stack"><h2>Zimmerübersicht</h2><div id="rooms" class="room-grid"></div></div>
+ <div class="card stack"><h2>Reinigungsplan erzeugen</h2><p class="muted">Erzeuge ab der ausgewählten Woche vier Wochen. Bestehende abgeschlossene Aufgaben bleiben erhalten. Freie Zimmer bleiben unbesetzt.</p><button id="generate">4 Wochen einplanen</button></div>
+ <div class="card stack"><h2>Reinigungsnachweise</h2><p class="muted">Erledigte Aufgaben und zugehörige Fotos der ausgewählten Woche.</p><div id="proofs" class="stack"></div></div>
+</section>
+</section>
 </main>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-
-const SUPABASE_URL = 'https://ftmfoihrlgedfzoasyzq.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_QQAnvxaWfvDJ_S4Z9AhdZA_HNgFsXF0';
-
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-const loginView = document.getElementById('loginView');
-const appShell = document.getElementById('appShell');
-const loginBtn = document.getElementById('loginBtn');
-const logoutBtn = document.getElementById('logoutBtn');
-const loginMsg = document.getElementById('loginMsg');
-const residentName = document.getElementById('residentName');
-const residentRoom = document.getElementById('residentRoom');
-
-async function loadResident(user) {
-  const { data, error } = await sb
-    .from('residents')
-    .select('name, room_number, is_admin, active')
-    .eq('user_id', user.id)
-    .single();
-
-  if (error || !data || !data.active) {
-    loginMsg.textContent = 'Login vorhanden, aber noch keinem aktiven WG-Zimmer zugeordnet.';
-    await sb.auth.signOut();
-    return false;
-  }
-
-  residentName.textContent = data.name;
-  residentRoom.textContent = `Zimmer ${data.room_number}`;
-  return true;
+<script type="module">
+import {berlinMonday,shiftWeek,roomFor} from './rotation.mjs';
+const $=id=>document.getElementById(id);
+const DB_URL='https://ftmfoihrlgedfzoasyzq.supabase.co', PUBLIC_KEY='sb_publishable_QQAnvxaWfvDJ_S4Z9AhdZA_HNgFsXF0';
+let sb,role=null,me=null,user=null,week=berlinMonday(),demo=false,tab='plan',assignments=[],tasks=[],residents=[];
+let demoRole='admin',demoDone=new Set();
+const mockTasks=[{id:'bad',area:'Bad',title:'Bad & Gäste-WC reinigen',requires_photo:true},{id:'kueche',area:'Küche',title:'Küche reinigen',requires_photo:true},{id:'flur',area:'Flur',title:'Flur & Müll',requires_photo:true}];
+const el=(tag,cls,text)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(text!==undefined)a.textContent=text;return a;};
+const btn=(text,handler,cls='')=>{let b=el('button',cls,text);b.type='button';b.onclick=async()=>{b.disabled=true;try{await handler()}catch(e){status(e.message,true)}finally{b.disabled=false}};return b};
+const status=(text='',error=false)=>{$('message').textContent=text;$('message').className=text?(error?'notice error':'notice success'):''};
+const dateFormat=iso=>new Intl.DateTimeFormat('de-DE',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(iso+'T00:00:00Z'));
+function requireOk(result){if(result.error)throw new Error(result.error.message);return result.data;}
+function setTab(name){if(name==='admin'&&role!=='admin')return;tab=name;for(const s of ['plan','waste','docs','admin'])$(s).hidden=s!==name;document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.tab===name)));if(name==='admin')renderAdmin();}
+async function readIdentity(session){
+ user=session?.user;if(!user)throw new Error('Nicht angemeldet.');
+ const [a,r]=await Promise.all([sb.from('wg_admins').select('user_id').eq('user_id',user.id).maybeSingle(),sb.from('residents').select('id,name,room_number,active').eq('user_id',user.id).maybeSingle()]);
+ const admin=requireOk(a),resident=requireOk(r);
+ if(admin&&user.email_confirmed_at){role='admin';me=null;}else if(resident?.active){role='resident';me=resident;}else{await sb.auth.signOut();throw new Error('Kein aktiver Bewohner oder Vermieter zugeordnet.');}
 }
-
-async function showSession(session) {
-  if (!session?.user) {
-    loginView.classList.remove('hidden');
-    appShell.classList.add('hidden');
-    return;
-  }
-
-  const ok = await loadResident(session.user);
-  if (ok) {
-    loginView.classList.add('hidden');
-    appShell.classList.remove('hidden');
-    loginMsg.textContent = '';
-  }
+async function openApp(){ $('login').hidden=true;$('app').hidden=false;$('adminTab').hidden=role!=='admin';$('identity').textContent=role==='admin'?'Vermieter':me.name+' · Zimmer '+me.room_number;setTab('plan');await loadAll();}
+async function loadAll(){status();await Promise.all([loadPlan(),loadWaste(),loadDocs()]);if(role==='admin')await loadRooms();if(tab==='admin')renderAdmin();}
+async function loadPlan(){
+ $('weekLabel').textContent=dateFormat(week)+' – '+dateFormat(shiftWeek(week,1).replace(/.*/,x=>{let d=new Date(x+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)}));
+ if(demo){tasks=mockTasks;assignments=tasks.map(t=>({id:week+t.id,task_id:t.id,assigned_room:roomFor(t.area,week),resident_id:roomFor(t.area,week)===3?null:'demo-'+roomFor(t.area,week),completed:demoDone.has(week+t.id)}));}
+ else{[tasks,assignments]=await Promise.all([sb.from('cleaning_tasks').select('id,title,area,requires_photo').eq('active',true),sb.from('cleaning_assignments').select('id,task_id,resident_id,week_start,assigned_room,completed,completed_at').eq('week_start',week)]).then(rs=>rs.map(requireOk));}
+ renderPlan();
 }
-
-loginBtn.onclick = async () => {
-  const email = document.getElementById('email').value.trim();
-  const password = document.getElementById('password').value;
-  loginMsg.textContent = 'Anmeldung läuft …';
-
-  const { data, error } = await sb.auth.signInWithPassword({ email, password });
-
-  if (error) {
-    loginMsg.textContent = 'Anmeldung fehlgeschlagen: ' + error.message;
-    return;
+function renderPlan(){
+ let list=$('taskList');list.replaceChildren();let done=assignments.filter(a=>a.completed).length;
+ $('nTasks').textContent=assignments.length;$('nDone').textContent=done;$('nOpen').textContent=assignments.length-done;
+ if(!assignments.length){list.append(el('div','card muted','Für diese Woche sind noch keine Aufgaben eingeteilt.'));return;}
+ for(const a of [...assignments].sort((a,b)=>(a.assigned_room||99)-(b.assigned_room||99))){
+  const t=tasks.find(t=>t.id===a.task_id);if(!t)continue;
+  const c=el('article','card task');c.append(el('span','room','Zimmer '+(a.assigned_room||'–')),el('h3','',t.title),el('span','badge '+(a.completed?'done':!a.resident_id?'empty':''),a.completed?'Erledigt':!a.resident_id?'Nicht zugewiesen':'Offen'));
+  if(!a.completed&&role==='resident'&&a.resident_id===me.id){
+   let file=el('input');file.type='file';file.accept='image/jpeg,image/png,image/webp';file.setAttribute('aria-label','Reinigungsnachweis auswählen');
+   if(t.requires_photo){c.append(el('small','','Fotonachweis erforderlich'),file);}
+   c.append(btn('Erledigt bestätigen',async()=>{
+    if(t.requires_photo&&!file.files.length)throw Error('Bitte ein Foto auswählen.');
+    let photo=null;
+    if(file.files.length){let f=file.files[0];if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>8*1024*1024)throw Error('Bitte JPEG, PNG oder WebP mit höchstens 8 MB wählen.');
+     if(!demo){const suffix={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[f.type];photo=user.id+'/'+a.id+'/'+crypto.randomUUID()+'.'+suffix;requireOk(await sb.storage.from('cleaning-photos').upload(photo,f,{contentType:f.type,upsert:false}));}}
+    if(demo)demoDone.add(a.id);else{let update={completed:true};if(photo)update.photo_path=photo;let result=requireOk(await sb.from('cleaning_assignments').update(update).eq('id',a.id).eq('completed',false).select('id'));if(!result.length)throw Error('Aufgabe konnte nicht gespeichert werden.');}
+    await loadPlan();status('Aufgabe erledigt.');}));
   }
-
-  await showSession(data.session);
-};
-
-logoutBtn.onclick = async () => {
-  await sb.auth.signOut();
-  await showSession(null);
-};
-
-sb.auth.onAuthStateChange((_event, session) => {
-  showSession(session);
-});
-
-(async () => {
-  const { data } = await sb.auth.getSession();
-  await showSession(data.session);
-})();
-
-const photo=document.getElementById('photo'),
-      photoState=document.getElementById('photoState'),
-      completeCleaning=document.getElementById('completeCleaning'),
-      cleanBadge=document.getElementById('cleanBadge');
-
-photo.onchange=()=>photoState.textContent=photo.files.length?'Foto ausgewählt ✓':'Noch kein Foto ausgewählt.';
-
-completeCleaning.onclick=()=>{
-  if(!photo.files.length){
-    alert('Bitte zuerst ein Foto als Nachweis aufnehmen oder auswählen.');
-    return;
-  }
-  completeCleaning.textContent='Erledigt ✓';
-  completeCleaning.classList.add('done');
-  cleanBadge.textContent='erledigt';
-};
-
-document.querySelectorAll('.wasteDone').forEach(btn=>{
-  btn.onclick=()=>{
-    btn.classList.add('done');
-    btn.textContent='Erledigt ✓';
-    const badge=btn.closest('.wasteItem').querySelector('.badge');
-    badge.textContent='erledigt';
-  };
-});
-
-const tabs = {
-  planTab: document.getElementById('plan'),
-  wasteTab: document.getElementById('waste'),
-  docsTab: document.getElementById('docs')
-};
-
-Object.keys(tabs).forEach(id=>{
-  document.getElementById(id).onclick=()=>{
-    Object.values(tabs).forEach(sec=>sec.classList.add('hidden'));
-    document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
-    tabs[id].classList.remove('hidden');
-    document.getElementById(id).classList.add('active');
-  };
-});
+  list.append(c);
+ }
+}
+async function loadRooms(){residents=demo?[{room_number:1,name:'Demo-Bewohner A',active:true,user_id:'demo-user1'},{room_number:2,name:'Demo-Bewohner B',active:true,user_id:'demo-user2'}]:requireOk(await sb.from('residents').select('room_number,name,active,user_id').eq('active',true));}
+function renderAdmin(){
+ const rooms=$('rooms');rooms.replaceChildren();for(let i=1;i<=3;i++){let c=el('div','room-tile');let r=residents.find(r=>r.room_number===i&&r.active);c.append(el('strong','','Zimmer '+i),el('p','muted',r?.name||'Nicht besetzt'));rooms.append(c);}
+ const proofs=$('proofs');proofs.replaceChildren();let completed=assignments.filter(a=>a.completed);
+ if(!completed.length){proofs.append(el('p','muted','Noch keine Nachweise in dieser Woche.'));return;}
+ for(const a of completed){let c=el('div','divider');c.append(el('p','',tasks.find(t=>t.id===a.task_id)?.title||'Aufgabe'));if(demo)c.append(el('small','','Demo-Nachweis'));else{let r=residents.find(r=>r.room_number===a.assigned_room);if(r?.user_id)c.append(btn('Fotos anzeigen',async()=>{let data=requireOk(await sb.storage.from('cleaning-photos').list(r.user_id+'/'+a.id));for(let f of data){let url=requireOk(await sb.storage.from('cleaning-photos').createSignedUrl(r.user_id+'/'+a.id+'/'+f.name,60));let link=el('a','','Foto öffnen');link.href=url.signedUrl;link.target='_blank';link.rel='noopener noreferrer';c.append(link);}},'secondary'));}proofs.append(c);}
+}
+async function loadWaste(){const list=$('wasteList');list.replaceChildren();let data=demo?[]:requireOk(await sb.from('waste_events').select('waste_type,collection_date').gte('collection_date',berlinMonday()).order('collection_date').limit(15));if(!data.length)list.append(el('p','muted','Der Abfallkalender ist noch nicht importiert.'));for(let e of data)list.append(el('div','divider',e.waste_type+' · '+dateFormat(e.collection_date)));}
+async function loadDocs(){const list=$('docList');list.replaceChildren();let docs=demo?[]:requireOk(await sb.from('documents').select('title,file_path').order('title'));if(!docs.length)list.append(el('p','muted','Es sind noch keine Dokumente hinterlegt.'));for(let d of docs)list.append(btn(d.title,async()=>{let x=requireOk(await sb.storage.from('wg-documents').createSignedUrl(d.file_path,60));location.href=x.signedUrl;},'secondary'));}
+$('generate').onclick=async()=>{if(role!=='admin')return;try{if(!demo)requireOk(await sb.rpc('wg_generate_weeks',{p_start:week,p_weeks:4}));await loadPlan();renderAdmin();status(demo?'Demo: vier Wochen sind im Testplan sichtbar.':'Vier Wochen eingeplant.');}catch(e){status(e.message,true)}};
+for(const [id,delta] of [['prev',-1],['next',1]])$(id).onclick=async()=>{week=shiftWeek(week,delta);try{await loadPlan();if(tab==='admin')renderAdmin()}catch(e){status(e.message,true)}};
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+async function startDemo(){demo=true;role=demoRole;me={id:'demo-1',name:'Demo-Bewohner A',room_number:1};$('demoFlag').hidden=false;await openApp();let toggle=$('demoRoleToggle');if(!toggle){toggle=btn('Rolle wechseln',async()=>{demoRole=demoRole==='admin'?'resident':'admin';role=demoRole;await openApp()},'secondary');toggle.id='demoRoleToggle';$('logout').before(toggle);}}
+$('demoButton').onclick=startDemo;
+$('logout').onclick=async()=>{if(demo){location.reload();return;}await sb.auth.signOut();location.reload()};
+$('loginForm').onsubmit=async e=>{e.preventDefault();$('loginError').textContent='Anmeldung läuft …';try{await init();let f=new FormData(e.target);let data=requireOk(await sb.auth.signInWithPassword({email:f.get('email'),password:f.get('password')}));await readIdentity(data.session);await openApp();}catch(err){$('loginError').textContent='Anmeldung fehlgeschlagen: '+err.message;$('app').hidden=true;$('login').hidden=false;}};
+async function init(){if(sb)return;let {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');sb=createClient(DB_URL,PUBLIC_KEY)}
+// Demo never connects to live data. New role schema must be deployed before live login.
+if(new URLSearchParams(location.search).has('demo'))startDemo().catch(e=>status(e.message,true));
+else if(!location.protocol.startsWith('file'))init().then(async()=>{let {session}=requireOk(await sb.auth.getSession());if(session){await readIdentity(session);await openApp()}}).catch(e=>{$('loginError').textContent='Entwicklungsstand: Live-Anmeldung noch nicht freigegeben.'});
 </script>
-</body>
-</html>
+</body></html>
