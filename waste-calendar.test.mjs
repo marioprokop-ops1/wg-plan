@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {wasteEvents} from './waste-calendar.mjs';
+const types=['Biomüll','Restmüll','Papier','Gelbe Tonne'];
+const counts=Object.fromEntries(types.map(t=>[t,wasteEvents.filter(e=>e.waste_type===t).length]));
+console.log(counts,'total:',wasteEvents.length);
+assert.deepEqual(counts,{'Biomüll':36,'Restmüll':26,'Papier':13,'Gelbe Tonne':13});
+assert.equal(wasteEvents.length,88);
+assert.equal(new Set(wasteEvents.map(e=>e.collection_date+' '+e.waste_type)).size,wasteEvents.length);
+assert(wasteEvents.every(e=>new Date(e.collection_date+'T00:00:00Z').toISOString().slice(0,10)===e.collection_date));
+assert.equal(wasteEvents[0].collection_date,'2027-01-04');
+assert.equal(wasteEvents.at(-1).collection_date,'2027-12-27');
+assert(wasteEvents.every((e,i)=>e.assigned_room===i%3+1 && e.optional===(e.waste_type==='Restmüll')));
+assert(wasteEvents.some(e=>e.collection_date==='2027-03-30'&&e.waste_type==='Biomüll'));
+assert(wasteEvents.some(e=>e.collection_date==='2027-11-02'&&e.waste_type==='Restmüll'));
+console.log('PASS: calendar counts, dates, duplicates, optional bins, rotation');
