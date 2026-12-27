@@ -14,10 +14,10 @@ Lokal per HTTP-Server bereitstellen (z. B. `python3 -m http.server 8000`).
 - Vermieter können ab der ausgewählten Woche vier Wochen erzeugen; vorhandene erledigte Aufgaben bleiben unverändert.
 - Mieter laden ein Foto in einen privaten Pfad hoch und markieren ausschließlich ihre eigene Aufgabe erledigt. Die Migration überprüft Foto und Zeitstempel serverseitig.
 - Vermieter sehen Belegung, Aufgabenstatus, und können Fotos der zugeordneten Bewohner öffnen. Historische Nachweise nach Mieterwechsel brauchen noch eine separate Anzeige.
-- Abfallkalender und Dokumente sind als lesende Ansichten vorgesehen, noch keine Termine oder Dokumente importiert.
+- Abfallkalender: 88 Termine aus dem gespeicherten Standardkalender (36 Bio, 26 Rest, 13 Papier, 13 Gelb), Monatsauswahl, Vorabendhinweis, rotierende Zuständigkeiten und optionaler Restmüll. Nur nach Adressabgleich importieren; Dokumente bleiben lesend vorbereitet.
 
 ## Vor der Freigabe
-1. SQL in `database/phase1.sql` gegen eine isolierte Kopie der bestehenden Datenbank prüfen. Kein produktiver SQL-Lauf in diesem Entwicklungsstand.
+1. SQL in `database/phase1.sql` und danach `database/phase2-waste.sql` gegen eine isolierte Kopie der bestehenden Datenbank prüfen. Kein produktiver SQL-Lauf in diesem Entwicklungsstand.
 2. Insbesondere RLS mit anonymem Nutzer, aktivem Bewohner A/B, inaktivem/unzugeordnetem Nutzer und bestätigtem Vermieter testen: Fremdänderungen, Fotozugriff und unberechtigte Generatoraufrufe müssen scheitern.
 3. Vermieterkonto über Supabase Auth einladen und E-Mail bestätigen. Danach muss ein autorisierter Datenbankadministrator die **bestätigte** Auth-UUID in `public.wg_admins` eintragen. Keine E-Mail/Passwörter oder Server-Schlüssel ins Repository.
 4. App-Login und Storage-Integration im Browser Ende-zu-Ende testen. Datenbankänderungen und Hauptbranch erst nach der Prüfung koordiniert freigeben.
@@ -26,4 +26,4 @@ Lokal per HTTP-Server bereitstellen (z. B. `python3 -m http.server 8000`).
 
 ## Verifikation
 `node rotation.test.mjs`: 105 Wochen (inklusive Zeitumstellung, Jahreswechsel, negative Wochen und 3-Wochen-Zyklus).
-`node demo.test.cjs`: Offline-Demo, Rollenwechsel, Zimmerübersicht und Wochennavigation in einem simulierten DOM; keine SDK-Verbindung. Die JavaScript-Syntax wurde geprüft. Die SQL-Migration und echte Supabase-Anmeldung wurden noch nicht ausgeführt oder integriert getestet.
+`node demo.test.cjs`: Offline-Demo, Rollenwechsel, Zimmerübersicht und Wochennavigation in einem simulierten DOM; keine SDK-Verbindung. Die JavaScript-Syntax wurde geprüft. Die beiden SQL-Migrationen wurden in einer lokalen PostgreSQL-WASM-Instanz mit synthetischen Testkonten und nachgebildeten Supabase-Auth/Storage-Tabellen erfolgreich ausgeführt. `npm ci` und `npm run test:db` wiederholen den Test. Produktive Supabase-Anmeldung, Storage-HTTP-API und Deployment wurden nicht getestet. Der Supabase-Tarif erlaubt keine isolierte Cloud-Testbranch. `node waste-calendar.test.mjs`: 88 Daten, Dubletten und Rotation geprüft.
