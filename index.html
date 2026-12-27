@@ -27,7 +27,7 @@ input{max-width:100%;padding:11px;border:1px solid var(--line);border-radius:9px
 </section>
 <section id="app" hidden>
 <header><div><p class="eyebrow">Dammstraße 69 · Heilbronn</p><h1>WG Plan</h1><p id="identity" class="muted"></p></div><button id="logout" class="secondary">Abmelden</button></header>
-<nav class="nav" id="nav" aria-label="App-Bereiche"><button data-tab="plan" aria-current="true">Putzplan</button><button data-tab="waste">Müllabfuhr</button><button data-tab="docs">Unterlagen</button><button data-tab="admin" id="adminTab" hidden>Verwaltung</button></nav>
+<nav class="nav" id="nav" aria-label="App-Bereiche"><button data-tab="plan" aria-current="true">Putzplan</button><button data-tab="waste">Müllabfuhr</button><button data-tab="docs">Unterlagen</button><button data-tab="damage">Schäden</button><button data-tab="notifications" id="noticeTab">Hinweise</button><button data-tab="admin" id="adminTab" hidden>Verwaltung</button></nav>
 <p id="message" role="status"></p>
 <section id="plan" class="stack">
  <div class="banner"><h2>Dein Wochenplan</h2><p class="muted" id="weekLabel"></p><div class="row"><button id="prev" class="secondary">← Vorherige</button><button id="next" class="secondary">Nächste →</button></div></div>
@@ -36,6 +36,23 @@ input{max-width:100%;padding:11px;border:1px solid var(--line);border-radius:9px
 </section>
 <section id="waste" class="stack" hidden><div class="card stack"><h2>Müllabfuhr 2027</h2><p class="notice">Standardkalender Sammelbezirk 1, Dammstraße 69: Adresszuordnung bitte bestätigen. Restmüll nur bei Bedarf.</p><label>Monat<select id="wasteMonth" style="font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:white"></select></label><p class="muted">Tonnen am Vorabend ab 18 Uhr, spätestens bis 7 Uhr am Abholtag bereitstellen.</p><div id="wasteList" class="stack"></div></div></section>
 <section id="docs" class="stack" hidden><div class="card stack"><h2>Unterlagen</h2><div id="docList" class="stack"></div></div><div id="docAdmin" class="card stack" hidden><h2>Dokument hinzufügen</h2><form id="docForm" class="stack"><label>Titel<input name="title" maxlength="160" placeholder="z. B. Hausordnung" required></label><label>Kategorie<input name="category" maxlength="80" placeholder="z. B. WG-Regeln"></label><label>Datei (PDF oder Bild, max. 15 MB)<input name="file" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" required></label><button type="submit">Dokument hochladen</button></form></div></section>
+<section id="damage" class="stack" hidden>
+ <div class="banner"><h2>Schadensmeldungen</h2><p class="muted" id="damageIntro"></p><button id="refreshDamage" class="secondary">Aktualisieren</button></div>
+ <div class="card stack" id="damageResidentForm" hidden>
+  <h2>Neuen Schaden melden</h2><p class="notice">Bei akuter Gefahr nicht auf die App warten. Sie ersetzt keinen Notruf oder Notdienst.</p>
+  <form id="damageForm" class="stack">
+   <label>Was ist beschädigt?<input name="title" maxlength="120" placeholder="z. B. Wasserhahn tropft" required></label>
+   <label>Bereich / Ort<input name="location" maxlength="160" placeholder="z. B. Küche" required></label>
+   <label>Kategorie<select name="category"><option>Wasser/Sanitär</option><option>Heizung</option><option>Elektrik</option><option>Möbel/Inventar</option><option>Sonstiges</option></select></label>
+   <label>Beschreibung<textarea name="description" rows="3" maxlength="4000" required placeholder="Seit wann? Was ist passiert?"></textarea></label>
+   <label>Dringlichkeit<select name="priority"><option value="normal">Normal</option><option value="urgent">Dringend</option></select></label>
+   <label>Fotos (optional, bis zu 3 pro Upload)<input name="photos" type="file" multiple accept="image/jpeg,image/png,image/webp"></label>
+   <button type="submit">Schadensmeldung absenden</button>
+  </form>
+ </div>
+ <div class="card stack"><div class="row"><h2 id="damageListTitle">Meldungen</h2><label>Filter<select id="damageFilter"><option value="all">Alle</option><option value="new">Neu</option><option value="in_progress">In Bearbeitung</option><option value="waiting">Warten auf Termin</option><option value="resolved">Erledigt</option></select></label></div><div id="damageList" class="stack"></div></div>
+</section>
+<section id="notifications" class="stack" hidden><div class="card stack"><div class="row"><h2>Hinweise</h2><button id="refreshNotices" class="secondary">Aktualisieren</button></div><p class="muted">Neue Schadensmeldungen und Änderungen am Bearbeitungsstatus. Hinweise aktualisieren sich bei geöffneter App automatisch.</p><div id="noticeList" class="stack"></div></div></section>
 <section id="admin" class="stack" hidden>
  <div class="banner"><h2>Vermieter-Dashboard</h2><p class="muted">Zimmerbelegung und Wochenplanung</p></div>
  <div class="card stack"><h2>Zimmerübersicht</h2><div id="rooms" class="room-grid"></div></div><div class="card stack"><h2>Bewohnerverwaltung</h2><div id="residentList" class="stack"></div><details><summary>Neues Bewohnerprofil anlegen</summary><form id="residentForm" class="stack" style="margin-top:12px"><label>Name<input name="name" maxlength="120" required></label><label>Zimmer<select name="room" required><option value="1">Zimmer 1</option><option value="2">Zimmer 2</option><option value="3">Zimmer 3</option></select></label><p class="muted small">Neue Profile sind zunächst inaktiv. Eine echte Anmeldung muss separat eingerichtet und verknüpft werden.</p><button type="submit">Profil anlegen</button></form></details></div>
@@ -49,8 +66,13 @@ import {berlinMonday,shiftWeek,roomFor} from './rotation.mjs';
 import {wasteEvents,wasteSource} from './waste-calendar.mjs';
 const $=id=>document.getElementById(id);
 const DB_URL='https://ftmfoihrlgedfzoasyzq.supabase.co', PUBLIC_KEY='sb_publishable_QQAnvxaWfvDJ_S4Z9AhdZA_HNgFsXF0';
-let sb,role=null,me=null,user=null,week=berlinMonday(),demo=false,tab='plan',assignments=[],tasks=[],residents=[];
+let sb,role=null,me=null,user=null,week=berlinMonday(),demo=false,tab='plan',assignments=[],tasks=[],residents=[],damageReports=[],notices=[],noticeTimer=null;
 let demoRole='admin',demoDone=new Set(),demoWasteState=new Map(),demoReviews=new Map(),demoDocs=[{id:'doc-1',title:'Hausordnung',category:'WG-Regeln',visible:true},{id:'doc-2',title:'Putzplan DE / EN',category:'Reinigung',visible:true}];
+let demoDamage=[
+ {id:'damage-demo-1',resident_id:'demo-1',title:'Wasserhahn tropft',description:'Der Wasserhahn in der Küche tropft seit gestern.',location:'Küche',category:'Wasser/Sanitär',priority:'normal',status:'new',admin_note:null,created_at:'2026-12-27T09:00:00Z',history:[{status:'new',note:null,changed_at:'2026-12-27T09:00:00Z'}],photos:['demo-foto.jpg']},
+ {id:'damage-demo-2',resident_id:'demo-2',title:'Schublade klemmt',description:'Die untere Schublade lässt sich nicht ganz öffnen.',location:'Küche',category:'Möbel/Inventar',priority:'normal',status:'in_progress',admin_note:'Reparatur wird organisiert.',created_at:'2026-12-26T14:00:00Z',history:[{status:'new',note:null,changed_at:'2026-12-26T14:00:00Z'},{status:'in_progress',note:'Reparatur wird organisiert.',changed_at:'2026-12-27T08:00:00Z'}],photos:[]}
+];
+let demoNotices=[{id:'notice-demo-1',recipient:'admin',event_type:'damage_new',report_id:'damage-demo-1',title:'Neue Schadensmeldung',message:'Wasserhahn tropft',created_at:'2026-12-27T09:00:00Z',read_at:null}];
 let demoResidents=[{id:'demo-1',room_number:1,name:'Demo-Bewohner A',active:true,user_id:'demo-user1'},{id:'demo-2',room_number:2,name:'Demo-Bewohner B',active:true,user_id:'demo-user2'}];
 let wasteMonth=berlinMonday().startsWith('2027')?berlinMonday().slice(0,7):'2027-01';
 const mockTasks=[{id:'bad',area:'Bad',title:'Bad & Gäste-WC reinigen',requires_photo:true},{id:'kueche',area:'Küche',title:'Küche reinigen',requires_photo:true},{id:'flur',area:'Flur',title:'Flur & Müll',requires_photo:true}];
@@ -62,15 +84,15 @@ const btn=(text,handler,cls='')=>{let b=el('button',cls,text);b.type='button';b.
 const status=(text='',error=false)=>{$('message').textContent=text;$('message').className=text?(error?'notice error':'notice success'):''};
 const dateFormat=iso=>new Intl.DateTimeFormat('de-DE',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(iso+'T00:00:00Z'));
 function requireOk(result){if(result.error)throw new Error(result.error.message);return result.data;}
-function setTab(name){if(name==='admin'&&role!=='admin')return;$('docAdmin').hidden=role!=='admin';tab=name;for(const s of ['plan','waste','docs','admin'])$(s).hidden=s!==name;document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.tab===name)));if(name==='admin')renderAdmin();}
+function setTab(name){if(name==='admin'&&role!=='admin')return;$('docAdmin').hidden=role!=='admin';tab=name;for(const s of ['plan','waste','docs','damage','notifications','admin'])$(s).hidden=s!==name;document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.tab===name)));if(name==='admin')renderAdmin();if(name==='damage')renderDamage();if(name==='notifications')renderNotices();}
 async function readIdentity(session){
  user=session?.user;if(!user)throw new Error('Nicht angemeldet.');
  const [a,r]=await Promise.all([sb.from('wg_admins').select('user_id').eq('user_id',user.id).maybeSingle(),sb.from('residents').select('id,name,room_number,active').eq('user_id',user.id).maybeSingle()]);
  const admin=requireOk(a),resident=requireOk(r);
  if(admin&&user.email_confirmed_at){role='admin';me=null;}else if(resident?.active){role='resident';me=resident;}else{await sb.auth.signOut();throw new Error('Kein aktiver Bewohner oder Vermieter zugeordnet.');}
 }
-async function openApp(){ $('login').hidden=true;$('app').hidden=false;$('adminTab').hidden=role!=='admin';$('identity').textContent=role==='admin'?'Vermieter':me.name+' · Zimmer '+me.room_number;setTab('plan');await loadAll();}
-async function loadAll(){status();await Promise.all([loadPlan(),loadWaste(),loadDocs()]);if(role==='admin')await loadRooms();if(tab==='admin')renderAdmin();}
+async function openApp(){ $('login').hidden=true;$('app').hidden=false;$('adminTab').hidden=role!=='admin';$('identity').textContent=role==='admin'?'Vermieter':me.name+' · Zimmer '+me.room_number;setTab('plan');await loadAll();if(!demo&&!noticeTimer)noticeTimer=setInterval(()=>loadNotices().catch(()=>{}),30000);}
+async function loadAll(){status();await Promise.all([loadPlan(),loadWaste(),loadDocs(),loadDamage(),loadNotices()]);if(role==='admin')await loadRooms();if(tab==='admin')renderAdmin();if(tab==='damage')renderDamage();}
 async function loadPlan(){
  $('weekLabel').textContent=dateFormat(week)+' – '+dateFormat(shiftWeek(week,1).replace(/.*/,x=>{let d=new Date(x+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)}));
  if(demo){tasks=mockTasks;assignments=tasks.map(t=>{const id=week+t.id,room=roomFor(t.area,week);return {id,task_id:t.id,assigned_room:room,resident_id:demoResidents.find(r=>r.active&&r.room_number===room)?.id||null,completed:demoDone.has(id),review_status:demoReviews.get(id)?.decision||'pending'};});}
@@ -169,6 +191,73 @@ async function loadDocs(){
  if(role==='admin'){let title=el('input');title.value=d.title;title.maxLength=160;title.setAttribute('aria-label','Dokumenttitel');let category=el('input');category.value=d.category||'';category.maxLength=80;category.setAttribute('aria-label','Kategorie');const change=async(fields)=>{if(demo)Object.assign(d,fields);else {let rows=requireOk(await sb.from('documents').update(fields).eq('id',d.id).select('id'));if(!rows.length)throw Error('Dokumentänderung nicht gespeichert.');}await loadDocs();status('Dokument gespeichert.');};c.append(title,category,btn('Titel / Kategorie speichern',async()=>{if(!title.value.trim())throw Error('Titel erforderlich.');await change({title:title.value.trim(),category:category.value.trim()});},'secondary'),btn(d.visible?'Archivieren':'Wieder freigeben',async()=>{if(!demo&&!confirm(d.visible?'Dokument für Bewohner ausblenden?':'Dokument für aktive Bewohner wieder freigeben?'))return;await change({visible:!d.visible});},'secondary'));}list.append(c);}
 }
 $('docForm').onsubmit=async e=>{e.preventDefault();if(role!=='admin')return;try{let f=new FormData(e.target),title=String(f.get('title')).trim(),category=String(f.get('category')).trim(),file=f.get('file');const exts={'application/pdf':'pdf','image/jpeg':'jpg','image/png':'png','image/webp':'webp'};if(!title||!file?.size||!exts[file.type]||file.size>15*1024*1024)throw Error('Titel und gültige PDF-/Bilddatei bis 15 MB erforderlich.');if(demo)demoDocs.push({id:'demo-doc-'+Date.now(),title,category,visible:true});else{const path='docs/'+user.id+'/'+crypto.randomUUID()+'.'+exts[file.type];requireOk(await sb.storage.from('wg-documents').upload(path,file,{contentType:file.type,upsert:false}));requireOk(await sb.from('documents').insert({title,category,file_path:path}));}e.target.reset();await loadDocs();status('Dokument hochgeladen.');}catch(err){status(err.message,true)}};
+const damageStatus={new:'Neu',in_progress:'In Bearbeitung',waiting:'Warten auf Termin',resolved:'Erledigt'};
+const fmtTime=iso=>new Intl.DateTimeFormat('de-DE',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Berlin'}).format(new Date(iso));
+const photoTypes={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
+function checkDamageFiles(files){if(files.length>3||files.some(f=>!photoTypes[f.type]||!f.size||f.size>8*1024*1024))throw Error('Bitte maximal 3 Fotos (JPEG, PNG oder WebP; je bis 8 MB) auswählen.');}
+async function uploadDamagePhotos(report,files){checkDamageFiles(files);for(let f of files){if(demo){report.photos.push(f.name||'Demo-Foto');continue;}const path=user.id+'/'+report.id+'/'+crypto.randomUUID()+'.'+photoTypes[f.type];requireOk(await sb.storage.from('wg-damage-photos').upload(path,f,{contentType:f.type,upsert:false}));}}
+async function loadDamage(){
+ damageReports=demo?demoDamage.filter(d=>role==='admin'||d.resident_id===me.id):requireOk(await sb.from('damage_reports').select('id,resident_id,title,description,location,category,priority,status,admin_note,created_at,updated_at,resolved_at').order('created_at',{ascending:false}));
+ renderDamage();
+}
+function renderDamage(){
+ $('damageResidentForm').hidden=role!=='resident';
+ $('damageIntro').textContent=role==='admin'?'Meldungen der Bewohner bearbeiten und dokumentieren.':'Melde einen Schaden und verfolge die Bearbeitung.';
+ $('damageListTitle').textContent=role==='admin'?'Alle Schadensmeldungen':'Meine Schadensmeldungen';
+ const list=$('damageList');list.replaceChildren();let filtered=damageReports.filter(d=>($('damageFilter').value||'all')==='all'||d.status===$('damageFilter').value);
+ if(!filtered.length){list.append(el('p','muted','Keine Meldungen in dieser Auswahl.'));return;}
+ for(let d of filtered){
+   const c=el('div','divider stack'),top=el('div','row'),r=residents.find(x=>x.id===d.resident_id);
+   c.id='damage-'+d.id;top.append(el('strong','',d.title),el('span','badge '+(d.status==='resolved'?'done':''),damageStatus[d.status]));
+   c.append(top,el('small','',d.category+' · '+d.location+' · '+fmtTime(d.created_at)+(role==='admin'&&r?' · Zimmer '+r.room_number+' · '+r.name:'')),el('p','',d.description));
+   if(d.priority==='urgent')c.append(el('span','badge','Dringend'));
+   if(d.admin_note)c.append(el('p','notice',d.admin_note));
+   c.append(btn('Fotos und Verlauf anzeigen',async()=>{
+     let old=Array.from(c.children).find(x=>x.className==='damage-detail stack');if(old)old.remove?.();
+     let detail=el('div','damage-detail stack');let history,photos=[];
+     if(demo){history=d.history;photos=d.photos.map(name=>({name}));}
+     else{history=requireOk(await sb.from('damage_status_history').select('status,note,changed_at').eq('report_id',d.id).order('changed_at'));const prefix=requireOk(await sb.rpc('wg_damage_photo_prefix',{p_report_id:d.id}));if(prefix){let objects=requireOk(await sb.storage.from('wg-damage-photos').list(prefix));photos=objects.filter(o=>o.id).map(o=>({...o,path:prefix+'/'+o.name}));}}
+     detail.append(el('h3','','Bearbeitungsverlauf'));for(let h of history)detail.append(el('small','',fmtTime(h.changed_at)+' · '+damageStatus[h.status]+(h.note?' · '+h.note:'')));
+     detail.append(el('h3','','Fotos'));if(!photos.length)detail.append(el('small','','Keine Fotos hinterlegt.'));
+     for(let photo of photos){detail.append(btn(demo?'Demo-Foto anzeigen':'Foto öffnen',async()=>{if(demo){status('Fiktiver Nachweis: '+photo.name);return;}let url=requireOk(await sb.storage.from('wg-damage-photos').createSignedUrl(photo.path,60));let link=el('a','','Foto öffnen');link.href=url.signedUrl;link.rel='noopener noreferrer';link.target='_blank';detail.append(link);},'secondary'));}
+     c.append(detail);
+   },'secondary'));
+   if(role==='resident'&&d.status!=='resolved'){let file=el('input');file.type='file';file.multiple=true;file.accept='image/jpeg,image/png,image/webp';file.setAttribute('aria-label','Weitere Fotos auswählen');c.append(file,btn('Fotos ergänzen',async()=>{let files=Array.from(file.files||[]);if(!files.length)throw Error('Bitte Foto auswählen.');await uploadDamagePhotos(d,files);file.value='';status('Fotos gespeichert.');},'secondary'));}
+   if(role==='admin'){
+     let select=el('select');select.setAttribute('aria-label','Bearbeitungsstatus');for(let [k,v] of Object.entries(damageStatus)){let opt=el('option','',v);opt.value=k;select.append(opt);}select.value=d.status;
+     let note=el('textarea');note.value=d.admin_note||'';note.maxLength=1500;note.placeholder='Rückmeldung an den Bewohner';note.setAttribute('aria-label','Rückmeldung');c.append(select,note,btn('Status speichern',async()=>{
+       const change={status:select.value,admin_note:note.value.trim()||null};
+       if(change.admin_note&&change.admin_note.length>1500)throw Error('Maximal 1500 Zeichen.');
+       if(demo){if(d.status!==change.status||d.admin_note!==change.admin_note){Object.assign(d,change);d.history.push({...change,note:change.admin_note,changed_at:new Date().toISOString()});demoNotices.unshift({id:'demo-notice-'+Date.now(),recipient:d.resident_id,report_id:d.id,title:'Schadensmeldung aktualisiert',message:d.title,created_at:new Date().toISOString(),read_at:null});}}
+       else{let rows=requireOk(await sb.from('damage_reports').update(change).eq('id',d.id).select('id'));if(!rows.length)throw Error('Status konnte nicht gespeichert werden.');}
+       await loadDamage();await loadNotices();status('Bearbeitungsstatus gespeichert.');}));
+   }
+   list.append(c);
+ }
+}
+$('damageForm').onsubmit=async e=>{e.preventDefault();if(role!=='resident')return;let submit=e.target.querySelector('button[type=submit]');if(submit)submit.disabled=true;
+ try{const f=new FormData(e.target),files=f.getAll('photos').filter(f=>f.size);checkDamageFiles(files);
+  const fields={resident_id:me.id,title:String(f.get('title')).trim(),location:String(f.get('location')).trim(),description:String(f.get('description')).trim(),category:f.get('category'),priority:f.get('priority')};
+  if(!fields.title||!fields.location||!fields.description)throw Error('Bitte alle Pflichtfelder ausfüllen.');
+  let report;
+  if(demo){report={...fields,id:'damage-demo-'+Date.now(),status:'new',admin_note:null,created_at:new Date().toISOString(),history:[{status:'new',note:null,changed_at:new Date().toISOString()}],photos:[]};demoDamage.unshift(report);demoNotices.unshift({id:'notice-demo-'+Date.now(),recipient:'admin',report_id:report.id,title:'Neue Schadensmeldung',message:report.title,created_at:report.created_at,read_at:null});}
+  else report=requireOk(await sb.from('damage_reports').insert(fields).select('id').single());
+  e.target.reset();try{await uploadDamagePhotos(report,files);status('Schadensmeldung wurde gespeichert.');}catch(err){status('Schadensmeldung gespeichert; Foto-Upload fehlgeschlagen. Fotos können über die Meldung ergänzt werden.',true);}
+  await loadDamage();await loadNotices();
+ }catch(err){status(err.message,true)}finally{if(submit)submit.disabled=false}};
+$('damageFilter').onchange=renderDamage;
+$('refreshDamage').onclick=async()=>{try{await loadDamage()}catch(e){status(e.message,true)}};
+async function loadNotices(){
+ notices=demo?demoNotices.filter(n=>n.recipient===(role==='admin'?'admin':me.id)):requireOk(await sb.from('wg_notifications').select('id,report_id,title,message,created_at,read_at').order('created_at',{ascending:false}).limit(100));
+ let unread=notices.filter(n=>!n.read_at).length;
+ $('noticeTab').textContent=unread?'Hinweise ('+unread+')':'Hinweise';
+ if(tab==='notifications')renderNotices();
+}
+function renderNotices(){let list=$('noticeList');list.replaceChildren();if(!notices.length){list.append(el('p','muted','Noch keine Hinweise.'));return;}for(let n of notices){
+ let c=el('div','divider stack'),top=el('div','row');top.append(el('strong','',n.title),el('span','badge '+(n.read_at?'empty':'done'),n.read_at?'Gelesen':'Neu'));c.append(top,el('p','',n.message),el('small','',fmtTime(n.created_at)));
+ c.append(btn('Meldung ansehen',async()=>{if(!n.read_at){if(demo)n.read_at=new Date().toISOString();else{let rows=requireOk(await sb.from('wg_notifications').update({read_at:new Date().toISOString()}).eq('id',n.id).select('id'));if(!rows.length)throw Error('Hinweis konnte nicht markiert werden.');}await loadNotices();}await loadDamage();$('damageFilter').value='all';setTab('damage');document.getElementById('damage-'+n.report_id)?.scrollIntoView?.({behavior:'smooth',block:'start'});},'secondary'));list.append(c);
+}}
+$('refreshNotices').onclick=async()=>{try{await loadNotices()}catch(e){status(e.message,true)}};
 $('generate').onclick=async()=>{if(role!=='admin')return;try{if(!demo)requireOk(await sb.rpc('wg_generate_weeks',{p_start:week,p_weeks:4}));await loadPlan();renderAdmin();status(demo?'Demo: vier Wochen sind im Testplan sichtbar.':'Vier Wochen eingeplant.');}catch(e){status(e.message,true)}};
 for(const [id,delta] of [['prev',-1],['next',1],['adminPrev',-1],['adminNext',1]])$(id).onclick=async()=>{week=shiftWeek(week,delta);try{await loadPlan();if(tab==='admin')renderAdmin()}catch(e){status(e.message,true)}};
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
