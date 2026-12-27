@@ -82,7 +82,7 @@ create policy wg_photos_insert on storage.objects for insert to authenticated
 with check (bucket_id='cleaning-photos'
  and (storage.foldername(name))[1]=(select auth.uid())::text
  and exists (select 1 from public.cleaning_assignments a join public.residents r on r.id=a.resident_id
- where a.id::text=(storage.foldername(name))[2] and r.active and r.user_id=(select auth.uid()) and not a.completed));
+ where a.id::text=(storage.foldername(storage.objects.name))[2] and r.active and r.user_id=(select auth.uid()) and not a.completed));
 create policy wg_photos_read on storage.objects for select to authenticated
 using (bucket_id='cleaning-photos' and ((select wg_private.is_admin()) or
  ((select wg_private.is_resident()) and (storage.foldername(name))[1]=(select auth.uid())::text)));
