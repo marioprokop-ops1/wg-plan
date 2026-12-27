@@ -10,8 +10,8 @@ create function auth.uid() returns uuid language sql stable as $$
 $$;
 grant usage on schema auth,storage to anon,authenticated;
 grant execute on function auth.uid() to anon,authenticated;
-create table storage.buckets(id text primary key,name text,public boolean);
-insert into storage.buckets values ('cleaning-photos','cleaning-photos',false),('wg-documents','wg-documents',false);
+create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+insert into storage.buckets(id,name,public) values ('cleaning-photos','cleaning-photos',false),('wg-documents','wg-documents',false);
 create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text references storage.buckets(id),name text,unique(bucket_id,name));
 create function storage.foldername(name text) returns text[] language sql immutable as $$
  select case when cardinality(string_to_array(name,'/'))>1 then (string_to_array(name,'/'))[1:cardinality(string_to_array(name,'/'))-1] else array[]::text[] end
