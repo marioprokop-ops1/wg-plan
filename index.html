@@ -34,22 +34,24 @@ input{max-width:100%;padding:11px;border:1px solid var(--line);border-radius:9px
  <div class="stats"><div class="stat"><div class="num" id="nTasks">—</div><small>Aufgaben</small></div><div class="stat"><div class="num" id="nDone">—</div><small>Erledigt</small></div><div class="stat"><div class="num" id="nOpen">—</div><small>Offen</small></div></div>
  <div id="taskList" class="tasks stack"></div>
 </section>
-<section id="waste" class="stack" hidden><div class="card"><h2>Müllabfuhr</h2><div id="wasteList" class="stack"></div></div></section>
+<section id="waste" class="stack" hidden><div class="card stack"><h2>Müllabfuhr 2027</h2><p class="notice">Standardkalender Sammelbezirk 1, Dammstraße 69: Adresszuordnung bitte bestätigen. Restmüll nur bei Bedarf.</p><label>Monat<select id="wasteMonth" style="font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:white"></select></label><p class="muted">Tonnen am Vorabend ab 18 Uhr, spätestens bis 7 Uhr am Abholtag bereitstellen.</p><div id="wasteList" class="stack"></div></div></section>
 <section id="docs" class="stack" hidden><div class="card"><h2>Unterlagen</h2><div id="docList" class="stack"></div></div></section>
 <section id="admin" class="stack" hidden>
  <div class="banner"><h2>Vermieter-Dashboard</h2><p class="muted">Zimmerbelegung und Wochenplanung</p></div>
  <div class="card stack"><h2>Zimmerübersicht</h2><div id="rooms" class="room-grid"></div></div>
  <div class="card stack"><h2>Reinigungsplan erzeugen</h2><p class="muted">Erzeuge ab der ausgewählten Woche vier Wochen. Bestehende abgeschlossene Aufgaben bleiben erhalten. Freie Zimmer bleiben unbesetzt.</p><button id="generate">4 Wochen einplanen</button></div>
- <div class="card stack"><h2>Reinigungsnachweise</h2><p class="muted">Erledigte Aufgaben und zugehörige Fotos der ausgewählten Woche.</p><div id="proofs" class="stack"></div></div>
+ <div class="card stack"><h2>Abfallkalender 2027</h2><p class="muted">88 Abholtermine aus dem gespeicherten Standardkalender importieren und rotierend den drei Zimmern zuweisen. Nur nach Abgleich der Adresse verwenden.</p><button id="importWaste">Kalender importieren</button></div><div class="card stack"><h2>Reinigungsnachweise</h2><p class="muted">Erledigte Aufgaben und zugehörige Fotos der ausgewählten Woche.</p><div id="proofs" class="stack"></div></div>
 </section>
 </section>
 </main>
 <script type="module">
 import {berlinMonday,shiftWeek,roomFor} from './rotation.mjs';
+import {wasteEvents,wasteSource} from './waste-calendar.mjs';
 const $=id=>document.getElementById(id);
 const DB_URL='https://ftmfoihrlgedfzoasyzq.supabase.co', PUBLIC_KEY='sb_publishable_QQAnvxaWfvDJ_S4Z9AhdZA_HNgFsXF0';
 let sb,role=null,me=null,user=null,week=berlinMonday(),demo=false,tab='plan',assignments=[],tasks=[],residents=[];
-let demoRole='admin',demoDone=new Set();
+let demoRole='admin',demoDone=new Set(),demoWasteState=new Map();
+let wasteMonth=berlinMonday().startsWith('2027')?berlinMonday().slice(0,7):'2027-01';
 const mockTasks=[{id:'bad',area:'Bad',title:'Bad & Gäste-WC reinigen',requires_photo:true},{id:'kueche',area:'Küche',title:'Küche reinigen',requires_photo:true},{id:'flur',area:'Flur',title:'Flur & Müll',requires_photo:true}];
 const el=(tag,cls,text)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(text!==undefined)a.textContent=text;return a;};
 const btn=(text,handler,cls='')=>{let b=el('button',cls,text);b.type='button';b.onclick=async()=>{b.disabled=true;try{await handler()}catch(e){status(e.message,true)}finally{b.disabled=false}};return b};
@@ -99,7 +101,38 @@ function renderAdmin(){
  if(!completed.length){proofs.append(el('p','muted','Noch keine Nachweise in dieser Woche.'));return;}
  for(const a of completed){let c=el('div','divider');c.append(el('p','',tasks.find(t=>t.id===a.task_id)?.title||'Aufgabe'));if(demo)c.append(el('small','','Demo-Nachweis'));else{let r=residents.find(r=>r.room_number===a.assigned_room);if(r?.user_id)c.append(btn('Fotos anzeigen',async()=>{let data=requireOk(await sb.storage.from('cleaning-photos').list(r.user_id+'/'+a.id));for(let f of data){let url=requireOk(await sb.storage.from('cleaning-photos').createSignedUrl(r.user_id+'/'+a.id+'/'+f.name,60));let link=el('a','','Foto öffnen');link.href=url.signedUrl;link.target='_blank';link.rel='noopener noreferrer';c.append(link);}},'secondary'));}proofs.append(c);}
 }
-async function loadWaste(){const list=$('wasteList');list.replaceChildren();let data=demo?[]:requireOk(await sb.from('waste_events').select('waste_type,collection_date').gte('collection_date',berlinMonday()).order('collection_date').limit(15));if(!data.length)list.append(el('p','muted','Der Abfallkalender ist noch nicht importiert.'));for(let e of data)list.append(el('div','divider',e.waste_type+' · '+dateFormat(e.collection_date)));}
+const monthNames=Array.from({length:12},(_,i)=>new Intl.DateTimeFormat('de-DE',{month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2027,i,1))));
+for(let i=0;i<12;i++){let opt=el('option','',monthNames[i]);opt.value='2027-'+String(i+1).padStart(2,'0');$('wasteMonth').append(opt);}
+$('wasteMonth').value=wasteMonth;
+$('wasteMonth').onchange=async()=>{wasteMonth=$('wasteMonth').value;try{await loadWaste()}catch(e){status(e.message,true)}};
+function previousDate(iso){let d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10);}
+async function loadWaste(){
+ const list=$('wasteList');list.replaceChildren();
+ let data,assigned;
+ if(demo){
+   data=wasteEvents.filter(e=>e.collection_date.startsWith(wasteMonth)).map(e=>({...e,id:e.collection_date+'-'+e.waste_type}));
+   assigned=data.map(e=>({id:e.id,waste_event_id:e.id,assigned_room:e.assigned_room,resident_id:e.assigned_room===3?null:'demo-'+e.assigned_room,completed:demoWasteState.has(e.id),not_needed:demoWasteState.get(e.id)==='not_needed'}));
+ } else {
+   const start=wasteMonth+'-01',next=new Date(start+'T00:00:00Z');next.setUTCMonth(next.getUTCMonth()+1);
+   data=requireOk(await sb.from('waste_events').select('id,waste_type,collection_date,notes').eq('address','Dammstraße 69, Heilbronn').gte('collection_date',start).lt('collection_date',next.toISOString().slice(0,10)).order('collection_date').order('waste_type'));
+   assigned=data.length?requireOk(await sb.from('waste_assignments').select('id,waste_event_id,resident_id,assigned_room,completed,not_needed').in('waste_event_id',data.map(e=>e.id))):[];
+ }
+ if(!data.length)list.append(el('p','muted','Für diesen Monat sind noch keine Abholtermine importiert.'));
+ for(const e of data){
+   const a=assigned.find(a=>a.waste_event_id===e.id),optional=e.waste_type==='Restmüll';
+   const c=el('div','divider stack'),title=el('div','row');title.append(el('strong','',e.waste_type+' · '+dateFormat(e.collection_date)),el('span','badge '+(a?.completed?'done':!a?.resident_id?'empty':''),a?.completed?(a.not_needed?'Nicht benötigt':'Erledigt'):!a?.resident_id?'Nicht zugewiesen':'Offen'));
+   c.append(title,el('small','', 'Zimmer '+(a?.assigned_room||'–')+' · Vorabend: '+dateFormat(previousDate(e.collection_date))+' ab 18 Uhr'));
+   if(optional)c.append(el('small','','Nur bei Bedarf'));
+   if(role==='resident'&&a?.resident_id===me.id&&!a.completed){
+     const finish=async(notNeeded)=>{if(demo)demoWasteState.set(a.id,notNeeded?'not_needed':'done');else{let rows=requireOk(await sb.from('waste_assignments').update({completed:true,not_needed:notNeeded}).eq('id',a.id).eq('completed',false).select('id'));if(!rows.length)throw Error('Aufgabe konnte nicht gespeichert werden.');}await loadWaste();status('Müllaufgabe gespeichert.');};
+     c.append(btn('Tonne bereitgestellt',()=>finish(false)));
+     if(optional)c.append(btn('Nicht benötigt',()=>finish(true),'secondary'));
+   }
+   list.append(c);
+ }
+}
+$('importWaste').onclick=async()=>{if(role!=='admin')return;if(!demo&&!confirm('88 Termine aus dem Standardkalender importieren? Bitte die Adresszuordnung zuvor bestätigen.'))return;try{let result=demo?{events_added:88,assignments_added_or_linked:88}:requireOk(await sb.rpc('wg_import_waste_2027'));await loadWaste();status(demo?'Demo: 88 Termine verfügbar.':result.events_added+' Termine neu, '+result.assignments_added_or_linked+' Zuständigkeiten neu oder zugeordnet.');}catch(e){status(e.message,true)}};
+
 async function loadDocs(){const list=$('docList');list.replaceChildren();let docs=demo?[]:requireOk(await sb.from('documents').select('title,file_path').order('title'));if(!docs.length)list.append(el('p','muted','Es sind noch keine Dokumente hinterlegt.'));for(let d of docs)list.append(btn(d.title,async()=>{let x=requireOk(await sb.storage.from('wg-documents').createSignedUrl(d.file_path,60));location.href=x.signedUrl;},'secondary'));}
 $('generate').onclick=async()=>{if(role!=='admin')return;try{if(!demo)requireOk(await sb.rpc('wg_generate_weeks',{p_start:week,p_weeks:4}));await loadPlan();renderAdmin();status(demo?'Demo: vier Wochen sind im Testplan sichtbar.':'Vier Wochen eingeplant.');}catch(e){status(e.message,true)}};
 for(const [id,delta] of [['prev',-1],['next',1]])$(id).onclick=async()=>{week=shiftWeek(week,delta);try{await loadPlan();if(tab==='admin')renderAdmin()}catch(e){status(e.message,true)}};
